@@ -1,0 +1,6 @@
+{
+  "name": "JARVIS Personal AI Assistant",
+  "description": "A personal AI assistant with configurable owner identity, long-term memory, bilingual Bangla and English intelligence, real-time voice interaction, and multi-provider reasoning.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

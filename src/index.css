@@ -1,0 +1,372 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', 'Noto Sans Bengali', system-ui, sans-serif;
+    --font-sans: 'DM Sans', 'Noto Sans Bengali', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    /* Semantic light palette */
+    --jarvis-canvas: #f4f7fb;
+    --jarvis-navy: #ffffff;
+    --jarvis-elevated: #edf2f8;
+    --jarvis-glass: rgba(255, 255, 255, 0.8);
+    --jarvis-glass-strong: rgba(255, 255, 255, 0.92);
+    --jarvis-border: rgba(15, 23, 42, 0.09);
+    --jarvis-border-glow: rgba(6, 182, 212, 0.35);
+    --jarvis-text: #0b1220;
+    --jarvis-muted: #55657d;
+    --jarvis-cyan: #0891b2;
+    --jarvis-blue: #2563eb;
+    --jarvis-ice: #06b6d4;
+  }
+
+  .dark {
+    /* Deep Obsidian Black · Midnight Navy · Electric Cyan · Neon Blue · Ice Blue */
+    --jarvis-canvas: #04070d;
+    --jarvis-navy: #080e1a;
+    --jarvis-elevated: #0d1628;
+    --jarvis-glass: rgba(8, 14, 26, 0.68);
+    --jarvis-glass-strong: rgba(10, 17, 31, 0.86);
+    --jarvis-border: rgba(148, 163, 184, 0.13);
+    --jarvis-border-glow: rgba(34, 211, 238, 0.32);
+    --jarvis-text: #f1f5f9;
+    --jarvis-muted: #94a3b8;
+    --jarvis-cyan: #22d3ee;
+    --jarvis-blue: #3b82f6;
+    --jarvis-ice: #cffafe;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--jarvis-canvas);
+    color: var(--jarvis-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  code, pre, kbd, samp {
+    font-family: var(--font-mono);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid rgba(34, 211, 238, 0.72);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Signature glass surfaces & atmospheric canvas utilities */
+.jarvis-canvas {
+  background-color: var(--jarvis-canvas);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 50% -10%, rgba(14, 165, 233, 0.11), transparent 65%),
+    radial-gradient(ellipse 48% 42% at 88% 85%, rgba(59, 130, 246, 0.06), transparent 70%);
+}
+
+.jarvis-glass {
+  background-color: var(--jarvis-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: var(--jarvis-border);
+}
+
+.jarvis-glass-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(248, 250, 252, 0.84) 100%
+  );
+  border: 1px solid var(--jarvis-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.dark .jarvis-glass-panel {
+  background: linear-gradient(
+    165deg,
+    rgba(13, 22, 40, 0.78) 0%,
+    rgba(6, 11, 21, 0.74) 100%
+  );
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  box-shadow: inset 0 1px 0 0 rgba(186, 230, 253, 0.06);
+}
+
+.jarvis-surface-hover {
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.jarvis-surface-hover:hover {
+  border-color: var(--jarvis-border-glow);
+}
+
+/* Smooth page/view reveal */
+@keyframes jarvis-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-jarvis-enter {
+  animation: jarvis-fade-up 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Compositor-only GPU-friendly 3D robotic core animations */
+@keyframes jarvis-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes jarvis-spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes jarvis-orbit-tilt-a {
+  0% {
+    transform: rotateX(68deg) rotateY(14deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(68deg) rotateY(14deg) rotateZ(360deg);
+  }
+}
+
+@keyframes jarvis-orbit-tilt-b {
+  0% {
+    transform: rotateX(62deg) rotateY(-22deg) rotateZ(360deg);
+  }
+  100% {
+    transform: rotateX(62deg) rotateY(-22deg) rotateZ(0deg);
+  }
+}
+
+@keyframes jarvis-orbit-tilt-c {
+  0% {
+    transform: rotateX(74deg) rotateY(42deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(74deg) rotateY(42deg) rotateZ(360deg);
+  }
+}
+
+@keyframes jarvis-core-breathe {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.86;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+@keyframes jarvis-core-error-pulse {
+  0%, 100% {
+    transform: scale(0.97);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes jarvis-mic-ripple {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+@keyframes jarvis-scan-line {
+  0% {
+    transform: translateY(-42%);
+    opacity: 0;
+  }
+  20%, 80% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(42%);
+    opacity: 0;
+  }
+}
+
+.jarvis-perspective {
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.animate-jarvis-cw-slow {
+  animation: jarvis-spin-cw 24s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-ccw-slow {
+  animation: jarvis-spin-ccw 18s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-cw-med {
+  animation: jarvis-spin-cw 9s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-ccw-med {
+  animation: jarvis-spin-ccw 7s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-backdrop-cw {
+  animation: jarvis-spin-cw 48s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-backdrop-ccw {
+  animation: jarvis-spin-ccw 34s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-cw-fast {
+  animation: jarvis-spin-cw 3.8s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-ccw-fast {
+  animation: jarvis-spin-ccw 2.6s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-orbit-a {
+  animation: jarvis-orbit-tilt-a 16s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-orbit-b {
+  animation: jarvis-orbit-tilt-b 20s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-orbit-c {
+  animation: jarvis-orbit-tilt-c 13s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-orbit-a-fast {
+  animation: jarvis-orbit-tilt-a 6s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-orbit-b-fast {
+  animation: jarvis-orbit-tilt-b 7.5s linear infinite;
+  will-change: transform;
+}
+
+.animate-jarvis-breathe {
+  animation: jarvis-core-breathe 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-jarvis-error-pulse {
+  animation: jarvis-core-error-pulse 1.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-jarvis-ripple {
+  animation: jarvis-mic-ripple 1.45s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-jarvis-mic-ripple {
+  animation: jarvis-mic-ripple 1.35s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-jarvis-scan {
+  animation: jarvis-scan-line 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-jarvis-enter,
+  .animate-jarvis-cw-slow,
+  .animate-jarvis-ccw-slow,
+  .animate-jarvis-cw-med,
+  .animate-jarvis-ccw-med,
+  .animate-jarvis-backdrop-cw,
+  .animate-jarvis-backdrop-ccw,
+  .animate-jarvis-cw-fast,
+  .animate-jarvis-ccw-fast,
+  .animate-jarvis-orbit-a,
+  .animate-jarvis-orbit-b,
+  .animate-jarvis-orbit-c,
+  .animate-jarvis-orbit-a-fast,
+  .animate-jarvis-orbit-b-fast,
+  .animate-jarvis-breathe,
+  .animate-jarvis-error-pulse,
+  .animate-jarvis-ripple,
+  .animate-jarvis-mic-ripple,
+  .animate-jarvis-scan {
+    animation: none !important;
+  }
+}
+
+/* Subtle luxury scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.38);
+}
