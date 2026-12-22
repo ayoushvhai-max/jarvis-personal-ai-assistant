@@ -1,0 +1,106 @@
+name: Build JARVIS Desktop & Mobile Releases
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'release-*'
+
+jobs:
+  windows-desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: npm run build
+      - name: Build Tauri Windows Installers (.exe & .msi) + Portable (.zip)
+        run: |
+          npx --yes @tauri-apps/cli@^2 build --bundles nsis,msi
+          mkdir -p dist-release/portable
+          cp src-tauri/target/release/jarvis.exe dist-release/portable/JARVIS.exe
+          powershell -Command "Compress-Archive -Path dist-release/portable/* -DestinationPath dist-release/JARVIS-Portable.zip -Force"
+          powershell -Command "Get-ChildItem -Recurse src-tauri/target/release/bundle/nsis/*.exe, src-tauri/target/release/bundle/msi/*.msi, dist-release/JARVIS-Portable.zip | Get-FileHash -Algorithm SHA256 | Format-List | Out-File dist-release/SHA256SUMS-windows.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-windows-packages
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+            dist-release/JARVIS-Portable.zip
+            dist-release/SHA256SUMS-windows.txt
+
+  android-mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+      - name: Initialize & Build Capacitor Android (.apk & .aab)
+        run: |
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          npx cap add android || true
+          npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleRelease bundleRelease
+          sha256sum app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab > ../SHA256SUMS-android.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-android-packages
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+            SHA256SUMS-android.txt
+
+  macos-desktop:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: npm run build
+      - name: Build Tauri macOS Disk Image (.dmg)
+        run: |
+          npx --yes @tauri-apps/cli@^2 build --bundles dmg
+          shasum -a 256 src-tauri/target/release/bundle/dmg/*.dmg > SHA256SUMS-macos.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-macos-packages
+          path: |
+            src-tauri/target/release/bundle/dmg/*.dmg
+            SHA256SUMS-macos.txt
+
+  ios-prep:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Sync Capacitor iOS Xcode Workspace
+        run: |
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/ios
+          npx cap add ios || true
+          npx cap sync ios
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-ios-xcode-workspace
+          path: ios/

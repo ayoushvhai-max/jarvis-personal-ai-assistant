@@ -1,0 +1,386 @@
+{
+  "entities": {
+    "OwnerProfile": {
+      "title": "OwnerProfile",
+      "description": "Persistent owner identity, assistant preferences, and voice configuration for a JARVIS instance.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "preferredTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "assistantName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "primaryLanguage": {
+          "type": "string",
+          "enum": ["auto", "en", "bn"]
+        },
+        "voiceGender": {
+          "type": "string",
+          "enum": ["male", "neutral"]
+        },
+        "voiceName": {
+          "type": "string",
+          "enum": ["Charon", "Fenrir", "Puck", "Kore", "Zephyr"]
+        },
+        "speakingRate": {
+          "type": "number"
+        },
+        "ownerBio": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "onboardingComplete": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "preferredTitle",
+        "assistantName",
+        "primaryLanguage",
+        "voiceGender",
+        "voiceName",
+        "speakingRate",
+        "ownerBio",
+        "onboardingComplete",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "Long-term memory record approved or created by the owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["preference", "identity", "project", "rule", "fact"]
+        },
+        "importance": {
+          "type": "string",
+          "enum": ["high", "normal"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["explicit", "assistant_approved"]
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "content",
+        "category",
+        "importance",
+        "source",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A persistent conversation thread between the owner and JARVIS.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["general", "coding", "research", "translate", "voice"]
+        },
+        "messageCount": {
+          "type": "integer"
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "mode",
+        "messageCount",
+        "lastMessagePreview",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "An individual message within a JARVIS conversation thread.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24000
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "reasoningMode": {
+          "type": "string",
+          "enum": ["quick", "balanced", "deep"]
+        },
+        "citationUrls": {
+          "type": "array"
+        },
+        "citationTitles": {
+          "type": "array"
+        },
+        "memoryProposal": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "conversationId",
+        "role",
+        "content",
+        "language",
+        "reasoningMode",
+        "citationUrls",
+        "citationTitles",
+        "memoryProposal",
+        "createdAt"
+      ]
+    },
+    "MediaHistoryItem": {
+      "title": "MediaHistoryItem",
+      "description": "Metadata for generated AI images and videos stored in owner history.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["image", "video"]
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "style": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "aspectRatio": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "resolution": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "duration": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "modelUsed": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "mediaFileId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sizeBytes": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "type",
+        "prompt",
+        "style",
+        "aspectRatio",
+        "resolution",
+        "duration",
+        "modelUsed",
+        "mimeType",
+        "mediaFileId",
+        "sizeBytes",
+        "createdAt"
+      ]
+    },
+    "NoteReminderItem": {
+      "title": "NoteReminderItem",
+      "description": "Owner personal notes and scheduled reminders stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["note", "reminder"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "dueAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "title",
+        "content",
+        "dueAt",
+        "completed",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/OwnerProfile" },
+      "description": "Owner profile and assistant configuration isolated to the authenticated owner."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryItem" },
+      "description": "Owner's long-term memory vault entries."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/NoteReminderItem" },
+      "description": "Owner's personal notes and reminders."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Owner's saved conversation threads."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages inside an owner's conversation thread."
+    },
+    "/users/{userId}/mediaHistory/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaHistoryItem" },
+      "description": "Owner's generated image and video history metadata."
+    }
+  }
+}

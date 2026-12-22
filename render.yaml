@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: jarvis-personal-ai
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: JARVIS_ADMIN_EMAIL
+        sync: false
+      - key: JARVIS_CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: JARVIS_FAST_MODEL
+        value: gemini-3.5-flash-lite
+      - key: JARVIS_DEEP_MODEL
+        value: gemini-4-hydrogen

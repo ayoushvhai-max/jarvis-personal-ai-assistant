@@ -1,0 +1,297 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Entity Validation Blueprints
+    function isValidOwnerProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'preferredTitle', 'assistantName',
+          'primaryLanguage', 'voiceGender', 'voiceName', 'speakingRate',
+          'ownerBio', 'onboardingComplete', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'preferredTitle', 'assistantName',
+          'primaryLanguage', 'voiceGender', 'voiceName', 'speakingRate',
+          'ownerBio', 'onboardingComplete', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 1 && data.email.size() <= 256
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.preferredTitle is string && data.preferredTitle.size() >= 1 && data.preferredTitle.size() <= 60
+        && data.assistantName is string && data.assistantName.size() >= 1 && data.assistantName.size() <= 40
+        && data.primaryLanguage in ['auto', 'en', 'bn']
+        && data.voiceGender in ['male', 'neutral']
+        && data.voiceName in ['Charon', 'Fenrir', 'Puck', 'Kore', 'Zephyr']
+        && (data.speakingRate is float || data.speakingRate is int)
+        && data.speakingRate >= 0.5 && data.speakingRate <= 2.0
+        && data.ownerBio is string && data.ownerBio.size() <= 1000
+        && data.onboardingComplete is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMemoryItem(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'content', 'category', 'importance', 'source', 'pinned',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'content', 'category', 'importance', 'source', 'pinned',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 1000
+        && data.category in ['preference', 'identity', 'project', 'rule', 'fact']
+        && data.importance in ['high', 'normal']
+        && data.source in ['explicit', 'assistant_approved']
+        && data.pinned is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'mode', 'messageCount', 'lastMessagePreview',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'mode', 'messageCount', 'lastMessagePreview',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.mode in ['general', 'coding', 'research', 'translate', 'voice']
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 10000
+        && data.lastMessagePreview is string && data.lastMessagePreview.size() <= 240
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data, userId, conversationId) {
+      return data.keys().hasAll([
+          'ownerId', 'conversationId', 'role', 'content', 'language',
+          'reasoningMode', 'citationUrls', 'citationTitles', 'memoryProposal',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'conversationId', 'role', 'content', 'language',
+          'reasoningMode', 'citationUrls', 'citationTitles', 'memoryProposal',
+          'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.conversationId is string && data.conversationId == conversationId && isValidId(data.conversationId)
+        && data.role in ['user', 'assistant']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 24000
+        && data.language is string && data.language.size() >= 1 && data.language.size() <= 16
+        && data.reasoningMode in ['quick', 'balanced', 'deep']
+        && data.citationUrls is list && data.citationUrls.size() <= 15
+        && (data.citationUrls.size() == 0 || (data.citationUrls[0] is string && data.citationUrls[0].size() <= 512))
+        && data.citationTitles is list && data.citationTitles.size() <= 15
+        && (data.citationTitles.size() == 0 || (data.citationTitles[0] is string && data.citationTitles[0].size() <= 200))
+        && data.memoryProposal is string && data.memoryProposal.size() <= 500
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMediaHistoryItem(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'type', 'prompt', 'style', 'aspectRatio', 'resolution',
+          'duration', 'modelUsed', 'mimeType', 'mediaFileId', 'sizeBytes', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'type', 'prompt', 'style', 'aspectRatio', 'resolution',
+          'duration', 'modelUsed', 'mimeType', 'mediaFileId', 'sizeBytes', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.type in ['image', 'video']
+        && data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2000
+        && data.style is string && data.style.size() <= 40
+        && data.aspectRatio is string && data.aspectRatio.size() <= 16
+        && data.resolution is string && data.resolution.size() <= 16
+        && data.duration is string && data.duration.size() <= 16
+        && data.modelUsed is string && data.modelUsed.size() <= 80
+        && data.mimeType is string && data.mimeType.size() <= 64
+        && data.mediaFileId is string && isValidId(data.mediaFileId)
+        && data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 200000000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNoteReminderItem(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'kind', 'title', 'content', 'dueAt',
+          'completed', 'pinned', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'kind', 'title', 'content', 'dueAt',
+          'completed', 'pinned', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.kind in ['note', 'reminder']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.content is string && data.content.size() <= 4000
+        && data.dueAt is string && data.dueAt.size() <= 64
+        && data.completed is bool
+        && data.pinned is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Owner Profile & Subcollections
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidOwnerProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidOwnerProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'displayName', 'preferredTitle', 'assistantName',
+          'primaryLanguage', 'voiceGender', 'voiceName', 'speakingRate',
+          'ownerBio', 'onboardingComplete', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Long-Term Memory Vault
+      match /memories/{memoryId} {
+        allow get: if isValidId(userId) && isValidId(memoryId) && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(memoryId)
+          && isOwner(userId)
+          && isValidMemoryItem(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(memoryId)
+          && isOwner(userId)
+          && isValidMemoryItem(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'content', 'category', 'importance', 'pinned', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(memoryId) && isOwner(userId);
+      }
+
+      // Generated Image & Video History
+      match /mediaHistory/{mediaId} {
+        allow get: if isValidId(userId) && isValidId(mediaId) && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(mediaId)
+          && isOwner(userId)
+          && isValidMediaHistoryItem(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(mediaId) && isOwner(userId);
+      }
+
+      // Personal Notes & Reminders
+      match /notes/{noteId} {
+        allow get: if isValidId(userId) && isValidId(noteId) && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(noteId)
+          && isOwner(userId)
+          && isValidNoteReminderItem(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(noteId)
+          && isOwner(userId)
+          && isValidNoteReminderItem(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'kind', 'title', 'content', 'dueAt', 'completed', 'pinned', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(noteId) && isOwner(userId);
+      }
+
+      // Conversations
+      match /conversations/{conversationId} {
+        allow get: if isValidId(userId) && isValidId(conversationId) && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(conversationId)
+          && isOwner(userId)
+          && isValidConversation(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(conversationId)
+          && isOwner(userId)
+          && isValidConversation(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'mode', 'updatedAt']) ||
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['messageCount', 'lastMessagePreview', 'updatedAt'])
+              && incoming().messageCount >= existing().messageCount
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(conversationId) && isOwner(userId);
+
+        // Messages inside a conversation
+        match /messages/{messageId} {
+          allow get: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId)
+            && isOwner(userId)
+            && get(/databases/$(database)/documents/users/$(userId)/conversations/$(conversationId)).data.ownerId == request.auth.uid;
+          allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+          allow create: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId)
+            && isOwner(userId)
+            && isValidMessage(incoming(), userId, conversationId)
+            && incoming().createdAt == request.time
+            && get(/databases/$(database)/documents/users/$(userId)/conversations/$(conversationId)).data.ownerId == request.auth.uid;
+          allow update: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId)
+            && isOwner(userId)
+            && isValidMessage(incoming(), userId, conversationId)
+            && incoming().ownerId == existing().ownerId
+            && incoming().conversationId == existing().conversationId
+            && incoming().createdAt == existing().createdAt
+            && incoming().diff(existing()).affectedKeys().hasOnly(['memoryProposal']);
+          allow delete: if isValidId(userId) && isValidId(conversationId) && isValidId(messageId) && isOwner(userId);
+        }
+      }
+    }
+  }
+}
